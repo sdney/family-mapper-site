@@ -1,0 +1,232 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Family Mapper — Your family history, on a real map.</title>
+  <meta name="description" content="Family Mapper plots your family tree on an interactive map — births, migrations, marriages, and life events across geography and time. Import your GEDCOM file and see your family's story unfold.">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=DM+Sans:ital,opsz,wght@0,9..40,300;0,9..40,400;0,9..40,500;1,9..40,300&family=DM+Serif+Display:ital@0;1&display=swap" rel="stylesheet">
+  <style>
+    *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+    :root {
+      --sapphire: #1a6fd4; --sapphire-dark: #0f4a8f; --gold: #c8a951; --green: #27ae60;
+      --parchment: #f5f4f0; --navy: #1a2742; --white: #ffffff;
+      --text-primary: #1a2742; --text-secondary: #4a5568; --text-muted: #8896a5;
+      --border: rgba(26,39,66,0.1);
+      --font-display: 'DM Serif Display', Georgia, serif;
+      --font-body: 'DM Sans', system-ui, sans-serif;
+    }
+    html { scroll-behavior: smooth; }
+    body { font-family: var(--font-body); color: var(--text-primary); background: var(--white); line-height: 1.6; -webkit-font-smoothing: antialiased; }
+    nav { position: fixed; top: 0; left: 0; right: 0; z-index: 100; display: flex; align-items: center; justify-content: space-between; padding: 0 48px; height: 64px; background: rgba(255,255,255,0.92); backdrop-filter: blur(12px); border-bottom: 1px solid var(--border); }
+    .nav-logo { display: flex; align-items: center; gap: 12px; text-decoration: none; }
+    .nav-logo-text { font-family: var(--font-body); font-size: 20px; font-weight: 500; color: var(--green); letter-spacing: -0.02em; }
+    .nav-logo-text span { color: var(--gold); }
+    .nav-links { display: flex; align-items: center; gap: 32px; }
+    .nav-links a { font-size: 14px; color: var(--text-secondary); text-decoration: none; transition: color 0.2s; }
+    .nav-links a:hover { color: var(--green); }
+    .btn-ghost { font-family: var(--font-body); font-size: 14px; font-weight: 500; color: var(--text-primary); background: transparent; border: 1px solid var(--border); border-radius: 8px; padding: 8px 20px; cursor: pointer; text-decoration: none; transition: border-color 0.2s; }
+    .btn-ghost:hover { border-color: var(--green); }
+    .btn-primary { font-family: var(--font-body); font-size: 14px; font-weight: 500; color: var(--white); background: var(--green); border: none; border-radius: 8px; padding: 9px 22px; cursor: pointer; text-decoration: none; transition: background 0.2s; }
+    .btn-primary:hover { background: #1e8449; }
+    .hero { padding: 140px 48px 96px; text-align: center; background: linear-gradient(180deg, var(--parchment) 0%, var(--white) 100%); border-bottom: 1px solid var(--border); }
+    .hero-eyebrow { display: inline-flex; align-items: center; gap: 8px; font-size: 12px; font-weight: 500; letter-spacing: 0.1em; text-transform: uppercase; color: var(--green); background: rgba(39,174,96,0.08); border-radius: 20px; padding: 5px 14px; margin-bottom: 28px; }
+    .hero-eyebrow::before { content: ''; width: 6px; height: 6px; border-radius: 50%; background: var(--green); display: block; }
+    .hero h1 { font-family: var(--font-display); font-size: clamp(40px, 6vw, 64px); font-weight: 400; line-height: 1.15; color: var(--text-primary); margin-bottom: 24px; letter-spacing: -0.02em; }
+    .hero h1 em { font-style: italic; color: var(--green); }
+    .hero-sub { font-size: 18px; font-weight: 300; color: var(--text-secondary); max-width: 580px; margin: 0 auto 40px; line-height: 1.7; }
+    .hero-btns { display: flex; align-items: center; justify-content: center; gap: 12px; margin-bottom: 48px; }
+    .btn-hero { font-family: var(--font-body); font-size: 16px; font-weight: 500; color: var(--white); background: var(--green); border: none; border-radius: 10px; padding: 14px 32px; cursor: pointer; text-decoration: none; transition: background 0.2s, transform 0.15s; }
+    .btn-hero:hover { background: #1e8449; transform: translateY(-1px); }
+    .btn-hero-ghost { font-family: var(--font-body); font-size: 16px; font-weight: 500; color: var(--text-primary); background: var(--white); border: 1px solid var(--border); border-radius: 10px; padding: 14px 32px; cursor: pointer; text-decoration: none; transition: border-color 0.2s, transform 0.15s; }
+    .btn-hero-ghost:hover { border-color: var(--green); transform: translateY(-1px); }
+    .hero-note { font-size: 13px; color: var(--text-muted); }
+    .section-label { font-size: 11px; font-weight: 500; letter-spacing: 0.12em; text-transform: uppercase; color: var(--text-muted); margin-bottom: 16px; text-align: center; }
+    .features-section { padding: 88px 48px; max-width: 1100px; margin: 0 auto; }
+    .features-header { text-align: center; margin-bottom: 56px; }
+    .features-header h2 { font-family: var(--font-display); font-size: 36px; font-weight: 400; margin-bottom: 12px; letter-spacing: -0.02em; }
+    .features-header h2 em { font-style: italic; color: var(--green); }
+    .features-header p { font-size: 15px; color: var(--text-secondary); font-weight: 300; max-width: 480px; margin: 0 auto; }
+    .features-grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 20px; }
+    .feature-card { border: 1px solid var(--border); border-radius: 16px; padding: 28px; background: var(--white); transition: border-color 0.2s, transform 0.2s, box-shadow 0.2s; }
+    .feature-card:hover { border-color: rgba(39,174,96,0.3); transform: translateY(-2px); box-shadow: 0 8px 32px rgba(39,174,96,0.08); }
+    .feature-icon { width: 48px; height: 48px; border-radius: 12px; display: flex; align-items: center; justify-content: center; margin-bottom: 16px; font-size: 22px; background: rgba(39,174,96,0.1); }
+    .feature-name { font-size: 16px; font-weight: 500; color: var(--text-primary); margin-bottom: 8px; }
+    .feature-desc { font-size: 13px; color: var(--text-secondary); line-height: 1.6; }
+    .how-strip { background: var(--parchment); border-top: 1px solid var(--border); border-bottom: 1px solid var(--border); padding: 80px 48px; }
+    .how-inner { max-width: 960px; margin: 0 auto; }
+    .how-inner > .features-header h2 { margin-bottom: 12px; }
+    .how-steps { display: grid; grid-template-columns: repeat(3, 1fr); gap: 32px; margin-top: 48px; counter-reset: step; }
+    .how-step { text-align: center; position: relative; }
+    .how-step-num { width: 36px; height: 36px; border-radius: 50%; background: var(--green); color: var(--white); display: flex; align-items: center; justify-content: center; font-family: var(--font-display); font-size: 16px; margin: 0 auto 16px; }
+    .how-step h3 { font-size: 15px; font-weight: 500; margin-bottom: 8px; }
+    .how-step p { font-size: 13px; color: var(--text-secondary); line-height: 1.6; }
+    .contact-section { background: var(--navy); padding: 80px 48px; text-align: center; }
+    .contact-inner { max-width: 560px; margin: 0 auto; }
+    .contact-section h2 { font-family: var(--font-display); font-size: 38px; font-weight: 400; color: var(--white); margin-bottom: 16px; letter-spacing: -0.02em; }
+    .contact-section h2 em { font-style: italic; color: var(--gold); }
+    .contact-section p { font-size: 15px; font-weight: 300; color: rgba(255,255,255,0.6); margin-bottom: 32px; }
+    .contact-section .btn-hero { margin-bottom: 24px; }
+    .contact-email { display: inline-flex; align-items: center; gap: 8px; font-size: 14px; color: var(--gold); text-decoration: none; border-bottom: 1px solid rgba(200,169,81,0.3); padding-bottom: 2px; }
+    .contact-email:hover { border-color: var(--gold); }
+    footer { padding: 24px 48px; display: flex; align-items: center; justify-content: space-between; border-top: 1px solid var(--border); flex-wrap: wrap; gap: 12px; }
+    .footer-copy { font-size: 12px; color: var(--text-muted); }
+    .footer-platform { font-size: 12px; color: var(--text-muted); }
+    .footer-platform a { color: var(--sapphire); text-decoration: none; }
+    .footer-platform a:hover { text-decoration: underline; }
+    .footer-links { display: flex; gap: 20px; }
+    .footer-links a { font-size: 12px; color: var(--text-muted); text-decoration: none; }
+    .footer-links a:hover { color: var(--green); }
+    @keyframes fadeUp { from { opacity: 0; transform: translateY(24px); } to { opacity: 1; transform: translateY(0); } }
+    .hero-eyebrow { animation: fadeUp 0.5s ease both; }
+    .hero h1 { animation: fadeUp 0.6s 0.1s ease both; }
+    .hero-sub { animation: fadeUp 0.6s 0.2s ease both; }
+    .hero-btns { animation: fadeUp 0.6s 0.3s ease both; }
+    @media (max-width: 900px) {
+      nav { padding: 0 24px; } .nav-links { display: none; }
+      .hero { padding: 120px 24px 72px; } .features-section { padding: 56px 24px; }
+      .features-grid { grid-template-columns: 1fr; } .how-strip { padding: 56px 24px; }
+      .how-steps { grid-template-columns: 1fr; gap: 36px; }
+      footer { padding: 20px 24px; flex-direction: column; text-align: center; }
+    }
+  </style>
+</head>
+<body>
+  <nav>
+    <a href="/" class="nav-logo">
+      <svg width="32" height="32" viewBox="0 0 24 24" fill="none">
+        <circle cx="12" cy="6" r="2.5" stroke="#27ae60" stroke-width="1.3" fill="none"/>
+        <circle cx="6" cy="14" r="2" stroke="#27ae60" stroke-width="1.3" fill="none"/>
+        <circle cx="18" cy="14" r="2" stroke="#27ae60" stroke-width="1.3" fill="none"/>
+        <circle cx="12" cy="19" r="1.8" fill="#c8a951"/>
+        <path d="M12 8.5 L6 12" stroke="#27ae60" stroke-width="0.9" opacity="0.7"/>
+        <path d="M12 8.5 L18 12" stroke="#27ae60" stroke-width="0.9" opacity="0.7"/>
+        <path d="M6 16 L12 17.2" stroke="#27ae60" stroke-width="0.9" opacity="0.5" stroke-dasharray="2 1"/>
+        <path d="M18 16 L12 17.2" stroke="#27ae60" stroke-width="0.9" opacity="0.5" stroke-dasharray="2 1"/>
+      </svg>
+      <span class="nav-logo-text">Family<span>Mapper</span></span>
+    </a>
+    <div class="nav-links">
+      <a href="#features">Features</a>
+      <a href="#how">How it works</a>
+      <a href="#contact">Contact</a>
+    </div>
+    <div style="display:flex;align-items:center;gap:12px;">
+      <a href="https://family-mapper.vercel.app" class="btn-ghost">Sign In</a>
+      <a href="https://family-mapper.vercel.app" class="btn-primary">Get Started Free</a>
+    </div>
+  </nav>
+
+  <section class="hero">
+    <div class="hero-eyebrow">Now in Beta</div>
+    <h1>Your family history,<br><em>on a real map.</em></h1>
+    <p class="hero-sub">Import your GEDCOM file and watch your family tree unfold across geography and time — births, migrations, marriages, and life events, plotted where they actually happened.</p>
+    <div class="hero-btns">
+      <a href="https://family-mapper.vercel.app" class="btn-hero">Get started free</a>
+      <a href="#features" class="btn-hero-ghost">See how it works</a>
+    </div>
+    <div class="hero-note">No credit card required — import a GEDCOM file and start exploring in minutes.</div>
+  </section>
+
+  <section class="features-section" id="features">
+    <div class="features-header">
+      <div class="section-label">What it does</div>
+      <h2>Genealogy, <em>geographically.</em></h2>
+      <p>Most family tree tools show you a chart. Family Mapper shows you a journey.</p>
+    </div>
+    <div class="features-grid">
+      <div class="feature-card">
+        <div class="feature-icon">🗺️</div>
+        <div class="feature-name">Life events on a map</div>
+        <div class="feature-desc">Births, residences, migrations, deaths, and more — placed exactly where they happened, not just listed in a record.</div>
+      </div>
+      <div class="feature-card">
+        <div class="feature-icon">📂</div>
+        <div class="feature-name">GEDCOM import &amp; export</div>
+        <div class="feature-desc">Bring in trees from Ancestry, FamilySearch, or any standard GEDCOM file. Export back out anytime — your data isn't locked in.</div>
+      </div>
+      <div class="feature-card">
+        <div class="feature-icon">🌳</div>
+        <div class="feature-name">Family lines, color-coded</div>
+        <div class="feature-desc">See at a glance which branch of the family each person and event belongs to, right on the map.</div>
+      </div>
+      <div class="feature-card">
+        <div class="feature-icon">🔍</div>
+        <div class="feature-name">Duplicate detection</div>
+        <div class="feature-desc">Imported the same person from two different files? Family Mapper finds the overlap and merges them cleanly — events, relationships, and all.</div>
+      </div>
+      <div class="feature-card">
+        <div class="feature-icon">📚</div>
+        <div class="feature-name">Real sourcing, not just notes</div>
+        <div class="feature-desc">Link sources and research log entries directly to the specific life events they document — one source can back up several events, and vice versa.</div>
+      </div>
+      <div class="feature-card">
+        <div class="feature-icon">⏱️</div>
+        <div class="feature-name">Timeline playback</div>
+        <div class="feature-desc">Animate your family's history forward through time and watch events appear as they happened.</div>
+      </div>
+    </div>
+  </section>
+
+  <section class="how-strip" id="how">
+    <div class="how-inner">
+      <div class="features-header">
+        <div class="section-label">Getting started</div>
+        <h2>Three steps to your family,<br><em>on the map.</em></h2>
+      </div>
+      <div class="how-steps">
+        <div class="how-step">
+          <div class="how-step-num">1</div>
+          <h3>Import your GEDCOM file</h3>
+          <p>Already have a tree from Ancestry, FamilySearch, or another tool? Bring it in as-is — names, dates, places, relationships, all of it.</p>
+        </div>
+        <div class="how-step">
+          <div class="how-step-num">2</div>
+          <h3>Watch it appear on the map</h3>
+          <p>Every life event gets geocoded and placed where it happened. Family lines get their own color. Migration paths connect the dots.</p>
+        </div>
+        <div class="how-step">
+          <div class="how-step-num">3</div>
+          <h3>Research, source, and refine</h3>
+          <p>Log your research, attach real citations to specific events, merge duplicates, and fill in the gaps — right where you found them.</p>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <section class="contact-section" id="contact">
+    <div class="contact-inner">
+      <h2>Ready to see your<br><em>family's story?</em></h2>
+      <p>Create a free account and import your first GEDCOM file today — no credit card required.</p>
+      <a href="https://family-mapper.vercel.app" class="btn-hero">Get started free</a>
+      <div>
+        <a href="mailto:hello@mapperworks.com" class="contact-email">hello@mapperworks.com</a>
+      </div>
+    </div>
+  </section>
+
+  <footer>
+    <div style="display:flex;align-items:center;gap:24px;">
+      <a href="/" class="nav-logo">
+        <svg width="22" height="22" viewBox="0 0 24 24" fill="none">
+          <circle cx="12" cy="6" r="2.5" stroke="#27ae60" stroke-width="1.3" fill="none"/>
+          <circle cx="6" cy="14" r="2" stroke="#27ae60" stroke-width="1.3" fill="none"/>
+          <circle cx="18" cy="14" r="2" stroke="#27ae60" stroke-width="1.3" fill="none"/>
+          <circle cx="12" cy="19" r="1.8" fill="#c8a951"/>
+        </svg>
+        <span class="nav-logo-text" style="font-size:15px;">Family<span>Mapper</span></span>
+      </a>
+      <span class="footer-copy">© 2026 Family Mapper. All rights reserved.</span>
+    </div>
+    <div class="footer-platform">Part of the <a href="https://mapperworks.com">MapperWorks</a> platform</div>
+    <div class="footer-links">
+      <a href="#">Privacy</a>
+      <a href="#">Terms</a>
+      <a href="mailto:hello@mapperworks.com">Contact</a>
+    </div>
+  </footer>
+
+</body>
+</html>
